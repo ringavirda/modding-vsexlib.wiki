@@ -16,7 +16,7 @@ with the minimum version you build against:
   "version": "1.0.0",
   "dependencies": {
     "game": "1.22.0",
-    "exlib": "0.7.3"
+    "exlib": "0.8.0-preview.2"
   }
 }
 ```
@@ -62,10 +62,22 @@ Reference the `ExpandedLib` NuGet package, with runtime assets excluded - the pl
 
 The package carries the config and lang source generators (as analyzers) and the whole
 `GamePath`/provisioning/asset-glob build behind it, so a project referencing only `ExpandedLib`
-needs no props of its own beyond a `TargetFramework` - no `$(GamePath)` to define, no `<Error>`
-target to write. `$(GamePath)` still resolves the same way the [Testing Harness](Testing-Harness)
-page assumes: from the `VINTAGE_STORY` environment variable, or `-p:GamePath=...` on the command
-line.
+needs no props of its own beyond a `TargetFramework` and an `<AssetDomain>` set to your modid - no
+`$(GamePath)` to define, no `<Error>` target to write:
+
+```xml
+<PropertyGroup>
+  <TargetFramework>net10.0</TargetFramework>
+  <AssetDomain>yourmod</AssetDomain>
+</PropertyGroup>
+```
+
+`$(AssetDomain)` is what turns on the asset copy - the whole `assets/` tree, not just its own
+domain, since your `assets/` folder can hold overrides for other domains too - and selects which
+domain's `lang/en.json` feeds the generated `{Domain}Lang` class (see [Source
+Generators](Source-Generators)); without it, both stay inert. `$(GamePath)` still resolves the same
+way the [Testing Harness](Testing-Harness) page assumes: from the `VINTAGE_STORY` environment
+variable, or `-p:GamePath=...` on the command line.
 
 Inside this monorepo the sample switches to a plain `ProjectReference` against the checkout instead
 (see `samples/HelloExpanded.csproj`) so exlib's own change history builds against itself without a

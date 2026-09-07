@@ -72,18 +72,16 @@ that project without a `using`.
 
 **The consuming csproj must feed it**, which is the step most easily missed - with no
 `AdditionalFiles` the generator runs, finds nothing and emits nothing, and the only symptom is that
-`{Domain}Lang` does not exist:
+`{Domain}Lang` does not exist. Setting `<AssetDomain>` (see [Getting Started](Getting-Started)) does
+this for you: the `ExpandedLib` package's own `build/ExpandedLib.targets` carries
 
 ```xml
-<ItemGroup>
-  <AdditionalFiles Include="assets/$(AssetDomain)/lang/en.json" />
-</ItemGroup>
+<AdditionalFiles Include="$(ModAssetsRoot)\$(AssetDomain)\lang\en.json" />
 ```
 
-In this repository that item lives once in `mods/Directory.Build.props`, keyed on `$(AssetDomain)`,
-so a mod project declares its domain and nothing else. Only the **primary** domain is fed: a mod
-packing a second tree (an absorbed mod's assets, or a `game:` override) should not emit typed
-constants for someone else's keys.
+conditioned on `$(AssetDomain)` being set, so a mod project declares its domain and nothing else.
+Only the **primary** domain is fed: a mod packing a second tree (an absorbed mod's assets, or a
+`game:` override) should not emit typed constants for someone else's keys.
 
 ## Notes
 
@@ -97,3 +95,12 @@ constants for someone else's keys.
 - [Config System](Config-System) - the runtime side of `[ExConfigRegister]`.
 - [Registries](Registries) - `[BlockRegister]` / `[ItemRegister]` registration.
 - [Testing Harness](Testing-Harness) - the `exlib-testing` bundle these ship in.
+
+## Diagnostics
+
+| Id | Severity | Generator | Reported when |
+|----|----------|-----------|----------------|
+| `EXLIB0001` | Error | `ExConfigGenerator` | A class carries `[ExRecipeProfile]` with no companion `[ExConfigRegister]`, so no accessor is generated at all. |
+| `EXLIB0002` | Error | `ExConfigGenerator` | A class's `[ExRecipeProfile]` shape is invalid (missing catalogue property, missing `DefaultCatalogue`, missing or unregistered level property). Reported at the attribute's location alongside the `#error` the generated accessor still carries - the `#error` is what stops the build; this diagnostic only gives an IDE somewhere to navigate to. |
+| `EXLIB0003` | Warning | `ExLangKeyGenerator` | The consuming project sets `$(AssetDomain)` but `assets/{domain}/lang/en.json` did not yield a parsed lang file - missing from the `AdditionalFiles` items, or present but malformed - so `{Domain}Lang` is not generated. Not reported for a project with no `$(AssetDomain)` at all. |
+| `EXLIB0004` | Warning | `ExLangKeyGenerator` | Two lang keys sanitise to the same member name; the one that sorts later gets a numeric suffix instead of the plain name. |
