@@ -1,18 +1,16 @@
 # Expanded Library Wiki
 
-**Expanded Library** (`exlib`) is the shared framework mod behind the
-_Fallenstar Expanded_ family for [Vintage Story](https://www.vintagestory.at/) -
-currently [Iron Industry Expanded](https://github.com/ringavirda/modding-vsexmods/tree/main/mods/iiex) (`iiex`) and
-[Steel Industry Expanded](https://github.com/ringavirda/modding-vsexmods/tree/main/mods/siex) (`siex`). It ships no
-gameplay content of its own; you can use it because another mod depends on it or
-because it gives you batteries-included systems that are tedious to build from
-scratch:
+**Expanded Library** (`exlib`) is a framework for building Vintage Story mods. It ships no
+gameplay content of its own; it gives you batteries-included systems that are tedious to build
+from scratch, so you build your own mod directly on it:
 
 - a generic **block-network** graph (auto-orienting node blocks, merge/fracture handling, a
   single manager) - used for gas pipes, steam pipes and molten-metal canals;
 - **multiblock structures** with completion monitoring, build-outline projection and an
   invisible filler block that gives mega-blocks real per-cell collision;
 - a **production-machine** tick lifecycle base;
+- **code-first definitions** - blocks, items and recipes built in C# and injected at load, with
+  no `blocktypes/`/`itemtypes/` JSON of your own to hand-write;
 - **attribute-driven registration** for blocks/items/entities/behaviours/commands, plus a
   source-generated, versioned, live-editable **config** system;
 - a shared `/exmod` (server) and `.exmod` (client) command root, **recipe-cost** profiles,
@@ -20,6 +18,11 @@ scratch:
   of rotation / particle / sound / inventory **helpers**;
 - a **module** system: an assembly that extends the framework or a mod built on it, driven through
   a host mod's lifecycle instead of carrying a `ModSystem` of its own.
+
+It is also the shared framework behind the _Fallenstar Expanded_ family for
+[Vintage Story](https://www.vintagestory.at/) - currently
+[Iron Industry Expanded](https://github.com/ringavirda/modding-vsexmods/tree/main/mods/iiex) (`iiex`) and
+[Steel Industry Expanded](https://github.com/ringavirda/modding-vsexmods/tree/main/mods/siex) (`siex`).
 
 This wiki documents both libraries the family publishes for reuse:
 
@@ -34,10 +37,19 @@ This wiki documents both libraries the family publishes for reuse:
 
 ## Where to start
 
+- Starting a new mod from scratch? Clone
+  [exmod-starter](https://github.com/ringavirda/exmod-starter) - already wired to `exlib`, no
+  setup of your own before you build and boot it.
+- Adding one more piece to a mod you already have? `exmod scaffold <kind> <Name>` drops in a
+  block, structure, network node or test project from this library's own `dotnet new` templates.
 - New here? Read **[Getting Started](Getting-Started)** - declare the dependency, set up a
   project reference, and register your first attribute-marked block. It walks
-  [`samples/HelloExpanded`](https://github.com/ringavirda/modding-vsexlib/tree/main/samples/HelloExpanded),
-  a buildable, bootable, tested mod using the convenience layer end to end - read it alongside the page.
+  [`samples/HandMill`](https://github.com/ringavirda/modding-vsexlib/tree/main/samples/HandMill) and
+  [`samples/Grains`](https://github.com/ringavirda/modding-vsexlib/tree/main/samples/Grains),
+  a buildable, bootable, tested mod and the module it reads from, using the convenience layer end to
+  end - read them alongside the page.
+- Building a machine with a structure and a power line? **[First Machine](First-Machine)** finishes
+  the walk Getting Started starts.
 - Wondering when exlib does what during world load, and what's safe to call where? **[Lifecycle](Lifecycle)**.
 - Wondering which types are the supported contract and which are internal plumbing? **[Supported
   API](Supported-API)**.

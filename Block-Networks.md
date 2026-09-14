@@ -11,10 +11,14 @@ content-specific pieces through the seams below. You register your own network t
 > are three independent axes: the base class belongs to **form** (what the block *is* - a container, a
 > multiblock part), while network membership and the production tick are **behaviours** you attach.
 > `BlockNetworkNode` below is the convenient answer when a block has no other form to be, and it is
-> what the shipped pipes use - but a block that must also be, say, a container hosts
-> `BEBehaviorNetworkMember` instead of inheriting from here. `BlockEntityNetworkNode` is itself only a
-> host for that behaviour, so the two routes join immediately. See
-> [Production Machines](Production-Machines) for the same split on the process axis.
+> what the shipped pipes use - but a block that must also be something else, say a container or a
+> filler mega-block, hosts `BEBehaviorNetworkMember` instead of inheriting from here.
+> `BlockEntityNetworkNode` is itself only a host for that behaviour, so the two routes join
+> immediately. `samples/HandMill`'s flywheel and mill core both take this route: the flywheel is a
+> `BlockFilledMegastructure`, the core a designed multiblock, and each hosts its own membership in
+> its block entity's constructor rather than being a `BlockNetworkNode` - see [First
+> Machine](First-Machine). See [Production Machines](Production-Machines) for the same split on the
+> process axis.
 
 The model (`BlockNetwork` and every `I*Node`/`I*Connector` interface - no Vintage Story block types
 involved) and the engine-facing shell (`BlockNetworkNode`, `BlockEntityNetworkNode`,
@@ -44,16 +48,22 @@ that carries your gameplay state (pressure, fluid, temperature...).
 
 ## Registering a network type
 
-Once, during `ModSystem.Start`, give the manager a factory for your network type:
+`IndustryModule` registers `pipe`, `molten` and `mpenergy` with their defaults in its own `Start`,
+so a mod placing `BlockNetworkNode`s on any of the three registers nothing itself. A mod that needs
+a strategy the default does not carry - a gas-vent, a medium taxonomy - re-registers the type in
+its own `Start`, which runs after the host's; `RegisterNetworkType` keeps the later factory and
+returns `true` to say so:
 
 ```csharp
 public override void Start(ICoreAPI api)
 {
     var networks = api.ModLoader.GetModSystem<BlockNetworkModSystem>();
-    // iiex's pipe: the vent strategy is optional content (the vanilla-chimney gas draw).
-    networks.RegisterNetworkType("pipe", () => new PipeNetwork(networks, new IiexChimneyVent()));
-    // iiex's molten canals need no extra pieces beyond the IMoltenCell block entities.
-    networks.RegisterNetworkType("molten", () => new MoltenNetwork(networks));
+    // iiex's pipe: the vent strategy draws gas through a chimney-ventable fitting, so the pipe
+    // network needs iiex's own factory in place of Industry's default.
+    networks.RegisterNetworkType(
+        "pipe",
+        () => new PipeNetwork(networks, new ChimneyVent(() => IiexValues.ChimneyGasDrawRate))
+    );
 }
 ```
 
@@ -135,10 +145,10 @@ public virtual void RecalculateAndSyncOrientations(IWorldAccessor world, BlockPo
 
 Override `GetRotations` only for custom orientation alphabets; override
 `IsValidNonNetworkConnection` to tell `GetOpenConnectorFaces` that an adjacent non-network block (a
-machine housing, say) seals the face rather than leaving it open. Note that nothing in the suite
-overrides it: an open face only becomes a leak when the neighbour is air, so a face against a solid
-block is already quiet. Overriding it changes which faces are open for every consumer of that set,
-not just the leak count.
+machine housing, say) seals the face rather than leaving it open. Nothing in the suite overrides it:
+an open face only becomes a leak when the neighbour is air, so a face against a solid block is
+already quiet. Overriding it changes which faces are open for every consumer of that set, not just
+the leak count.
 
 ## Defining the node block entity
 

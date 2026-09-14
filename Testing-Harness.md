@@ -32,7 +32,7 @@ Three ways to get from nothing to a green test, cheapest first.
 ### The template
 
 ```
-dotnet new install ./templates/exlib-tests    # or, once published: dotnet new install ExpandedLib.Templates.Tests
+dotnet new install ./templates/content/exlib-tests    # or, once published: dotnet new install ExpandedLib.Templates
 dotnet new exlib-tests -n Demo.Tests -o Demo.Tests --ModName Demo
 dotnet test Demo.Tests
 ```
@@ -40,7 +40,7 @@ dotnet test Demo.Tests
 `--ModName` names your mod project (a sibling folder, `../Demo/Demo.csproj`); `--GamePath` overrides
 the Vintage Story install baked in (defaults to the `VINTAGE_STORY` environment variable). The
 generated project's two content checks (a golden fact, a shipped-JSON fact) pass vacuously until
-your mod has definitions or an `assets/` tree - see `templates/exlib-tests/README.md`.
+your mod has definitions or an `assets/` tree - see `templates/content/exlib-tests/README.md`.
 
 ### By hand
 
@@ -98,7 +98,7 @@ The harness is a developer library, not a game mod - it never ships inside a `Mo
 Three ways to use it from a separate mod repo, in the order the template tries them:
 
 **A - NuGet.** `ExpandedLib` and `ExpandedLib.Testing` are `dotnet pack`-able (see the two `.csproj`
-files' pack metadata) and are what `templates/exlib-tests`' generated project references by default.
+files' pack metadata) and are what `templates/content/exlib-tests`' generated project references by default.
 They are not pushed to NuGet.org from this repo yet (`.github/workflows/release.yml`'s push step is
 present and commented) - until then, `dotnet pack` them yourself into a local feed, or use option B
 or C.
@@ -159,8 +159,8 @@ internal static class ModuleInit
 }
 ```
 
-Every test project in this repo (`ExpandedLib.Tests`, `IronIndustryExpanded.Tests`,
-`SteelIndustryExpanded.Tests`, `HelloExpanded.Tests`) has exactly this - a module initializer only
+Every test project here (`ExpandedLib.Tests`, `HandMill.Tests`, `Grains.Tests`) and in the family
+mods has exactly this - a module initializer only
 runs for the assembly that declares it. `VsAssemblyResolver.Register`
 is idempotent and resolves the install via the `[AssemblyMetadata("GameInstallEnv")]` environment
 variable (e.g. `VINTAGE_STORY`) or, failing that, by walking up to `.game/<slug>`.
@@ -581,8 +581,8 @@ ReleasedHistory.Register(
 ```
 
 `ReleasedCodes.Ppex`/`.Smex`/`.Exlib`, `ReleasedVersions.HighestPublished` and
-`ReleasedCodeDebt.KnownUnmigrated` are unchanged as call sites - they now read `ReleasedHistory`
-instead of holding the rows themselves, so the harness carries no mod's shipping history.
+`ReleasedCodeDebt.KnownUnmigrated` read `ReleasedHistory` rather than holding the rows themselves, so
+the harness carries no mod's shipping history directly.
 
 ### Regenerating a block-code table: `exmod codes`
 
@@ -609,16 +609,15 @@ variants:
 
 ```csharp
 using var world = new TestWorld();
-world.LoadAssets(Path.Combine(RepoPaths.Root, "samples", "HelloExpanded"));
-Block hello = world.World.GetBlock(new AssetLocation("helloexpanded:hello-n"))!;
+world.LoadAssets(Path.Combine(RepoPaths.Root, "samples", "HandMill"));
+Block crank = world.World.GetBlock(new AssetLocation("handmill:drive-crank-n"))!;
 ```
 
 `modPath` is a mod's folder (`modinfo.json`, `assets/<modid>/`, a compiled dll under `bin/`); every
 `ModSystem` the mod's assembly declares is `Start`ed against an isolated API before the object
 loader runs, so both JSON and code-first mods resolve. Base `game` domain assets load too, but not
 vanilla survival/creative content - those blocks need classes only `VSSurvivalMod`'s own
-`ModSystem`s register. See `docs/internal/research/2026-09-06-asset-loading-spike.md` for the
-wall-by-wall trace this was built from.
+`ModSystem`s register.
 
 ## 4. Boot it
 
@@ -685,8 +684,7 @@ through `MachineRig`), `Config/ConfigMigrationTests.cs` (the load-migrate-stamp-
 `ICoreAPI`), `Definitions/ExlibDefinitionGoldenTests.cs` (a golden-file comparison), and
 `Invariants/ShippedAssetJsonTests.cs` (a repository-wide JSON guard).
 
-Beside them, from the Task T10 pass over exlib's own untested public surface:
-`Registries/ExmodCommandTests.cs` (a hand-rolled fluent `IChatCommand` fake, since NSubstitute returns
+Beside them, covering exlib's own public surface: `Registries/ExmodCommandTests.cs` (a hand-rolled fluent `IChatCommand` fake, since NSubstitute returns
 a fresh substitute per call rather than the same one down a chain), `Registries/PreferencesTests.cs`,
 `Registries/Recipes/RecipeProfilesTests.cs`, `Config/ConfigAttributesTests.cs`,
 `Blocks/ConstructionTests.cs`, `Migrations/BlockRemovalTests.cs`, `Migrations/ItemCodeMigrationTests.cs`,
